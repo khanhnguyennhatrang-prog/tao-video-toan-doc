@@ -1,0 +1,103 @@
+name: Dung video va gui Telegram
+
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        # Them bai moi: them vao github/bai.json va vao options duoi day
+        description: "Video: gioi_han (lop 11), goc (goc AB va CD, chon giong ai hoac thu_am), cau3 (gioi han tong khu lien tiep, lop 11), khao_sat (lop 12, giong ai hoac thu_am), dai (dao ham 6 phut), ngan (dao ham co giong), khong_loi"
+        type: choice
+        options: [cau3]
+        default: gioi_han
+      chat_luong:
+        description: "Do net"
+        type: choice
+        options: [720p, 1080p]
+        default: 720p
+      tieu_de:
+        description: "Tieu de video (hien tren video va dau caption Telegram). De trong thi dung ten video"
+        type: string
+        default: ""
+      giong:
+        description: "Giong doc (video co loi trong bang, tru ngan va khong_loi): co_san, thu_am (tin nhan thoai gui bot), ai_nu, ai_nam"
+        type: choice
+        options: [co_san, thu_am, ai_nu, ai_nam]
+        default: co_san
+
+permissions:
+  contents: read
+
+jobs:
+  dung-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: bai_hoc  # moi bai hoc nam trong thu muc nay
+    env:
+      VIDEO: ${{ inputs.video }}
+      CHAT_LUONG: ${{ inputs.chat_luong }}
+      GIONG: ${{ inputs.giong }}
+      TIEU_DE: ${{ inputs.tieu_de }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Doc cau hinh video
+        run: python ../github/cau_hinh.py "$VIDEO" >> "$GITHUB_ENV"
+      - name: Cai thu vien he thong
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg pkg-config libpango1.0-dev libcairo2-dev fonts-dejavu
+      - name: Cai LaTeX (neu bai can)
+        if: env.LATEX == 'co'
+        run: sudo apt-get install -y texlive-latex-base texlive-latex-extra texlive-fonts-recommended texlive-science dvisvgm cm-super
+      - run: pip install manim==0.22.1 edge-tts requests
+      - name: Chuan bi giong doc
+        if: env.TM != ''
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: |
+          CAT=../.claude/skills/video-toan-co-giong/scripts/cat_giong.py
+          case "$GIONG" in
+            co_san) python "$CAT" "$TM/toan_bo.mp3" "$LOI" "$TM" ${BIEN:+--bien "$BIEN"} ;;
+            ai_nu) python ../github/tao_giong_ai.py "$LOI" $TM vi-VN-HoaiMyNeural ;;
+            ai_nam) python ../github/tao_giong_ai.py "$LOI" $TM vi-VN-NamMinhNeural ;;
+            thu_am)
+              python ../github/telegram.py lay_thu_am thu_am.ogg
+              if ! python "$CAT" thu_am.ogg "$LOI" $TM --nghi 1.5 > cat.log 2>&1; then
+                cat cat.log
+                python ../github/telegram.py tin "Khong cat duoc ban thu am. $(tail -1 cat.log) Hay nghi 2-3 giay giua cac doan, va duoi 1 giay trong mot doan."
+                exit 1
+              fi ;;
+          esac
+      - name: Dung video
+        run: |
+          if [ "$CHAT_LUONG" = "1080p" ]; then Q=-qh; else Q=-qm; fi
+          R="-r 1080,1920"
+          manim $Q $R --media_dir media -o ket_qua "$TEP" "$CANH"
+          cp "$(find media/videos -name ket_qua.mp4 | head -1)" "video_${VIDEO}.mp4"
+          ls -l "video_${VIDEO}.mp4"
+      - name: Luu video trong Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: "bai_hoc/video_*.mp4"
+          retention-days: 14
+      - name: Gui video va ban doc qua Telegram
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: |
+          F="video_${VIDEO}.mp4"
+          if [ "$(stat -c %s "$F")" -gt 50000000 ]; then
+            echo "::error::Video hon 50 MB, bot Telegram khong gui duoc. Tai o muc Artifacts."
+            exit 1
+          fi
+          CAP=$(printf '%s\n\n%s' "${TIEU_DE:-Video $VIDEO}" "$TAG")
+          python ../github/telegram.py gui "$F" "$CAP"
+          if [ -n "$LOI" ]; then
+            python ../github/telegram.py gui "$LOI" "$TIN"
+          fi

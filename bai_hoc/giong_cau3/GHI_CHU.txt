@@ -1,0 +1,1 @@
+Giọng AI ai_nam (vi-VN-NamMinhNeural) tạo khi chạy workflow.

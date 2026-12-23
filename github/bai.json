@@ -1,0 +1,11 @@
+{
+  "cau3": {
+    "tep": "gioi_han_cau3.py",
+    "canh": "Cau3",
+    "latex": true,
+    "loi": "loi_doc_cau3_gioi_han.md",
+    "giong": "giong_cau3",
+    "tin": "Ban doc cau 3 (gioi han tong khu lien tiep). Chon giong ai_nu, ai_nam hoac thu_am.",
+    "tags": "#toanhoc #gioihan #onthi #thaykhanhnguyen"
+  }
+}

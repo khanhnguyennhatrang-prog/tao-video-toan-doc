@@ -1,0 +1,9 @@
+__pycache__/
+media/
+*.mp4
+.env
+bai_hoc/giong_dai/*.wav
+bai_hoc/giong_dai/moc.json
+bai_hoc/giong_gh/*.wav
+bai_hoc/giong_gh/moc.json
+khung.json
