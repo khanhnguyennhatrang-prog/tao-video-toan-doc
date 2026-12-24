@@ -7,5 +7,14 @@
     "giong": "giong_cau3",
     "tin": "Ban doc cau 3 (gioi han tong khu lien tiep). Chon giong ai_nu, ai_nam hoac thu_am.",
     "tags": "#toanhoc #gioihan #onthi #thaykhanhnguyen"
+  },
+  "day_so": {
+    "tep": "gioi_han_day_so.py",
+    "canh": "DaySo",
+    "latex": true,
+    "loi": "loi_doc_gioi_han_day_so.md",
+    "giong": "giong_day_so",
+    "tin": "Ban doc cau dung/sai ve gioi han day so. Chon giong ai_nu, ai_nam hoac thu_am.",
+    "tags": "#toanhoc #gioihan #dayso #thaykhanhnguyen"
   }
 }
