@@ -23,6 +23,11 @@ on:
         type: choice
         options: [co_san, thu_am, ai_nu, ai_nam]
         default: co_san
+      nhac:
+        description: "Nhac nen em, tu tao bang ma (github/nhac_nen.py)"
+        type: choice
+        options: [khong, co]
+        default: khong
 
 permissions:
   contents: read
@@ -39,6 +44,7 @@ jobs:
       CHAT_LUONG: ${{ inputs.chat_luong }}
       GIONG: ${{ inputs.giong }}
       TIEU_DE: ${{ inputs.tieu_de }}
+      NHAC: ${{ inputs.nhac }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -79,6 +85,10 @@ jobs:
           R="-r 1080,1920"
           manim $Q $R --media_dir media -o ket_qua "$TEP" "$CANH"
           cp "$(find media/videos -name ket_qua.mp4 | head -1)" "video_${VIDEO}.mp4"
+          if [ "$NHAC" = "co" ]; then
+            mv "video_${VIDEO}.mp4" khong_nhac.mp4
+            python ../github/nhac_nen.py tron khong_nhac.mp4 "video_${VIDEO}.mp4"
+          fi
           ls -l "video_${VIDEO}.mp4"
       - name: Luu video trong Artifacts
         uses: actions/upload-artifact@v4
