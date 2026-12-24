@@ -5,9 +5,9 @@ on:
     inputs:
       video:
         # Them bai moi: them vao github/bai.json va vao options duoi day
-        description: "Video: gioi_han (lop 11), goc (goc AB va CD, chon giong ai hoac thu_am), cau3 (gioi han tong khu lien tiep, lop 11), day_so (dung/sai gioi han day so, lop 11), khao_sat (lop 12, giong ai hoac thu_am), dai (dao ham 6 phut), ngan (dao ham co giong), khong_loi"
+        description: "Video: gioi_han (lop 11), goc (goc AB va CD, chon giong ai hoac thu_am), cau3 (gioi han tong khu lien tiep, lop 11), day_so (dung/sai gioi han day so, lop 11), sin_cos (biet cos tinh sin, lop 11), khao_sat (lop 12, giong ai hoac thu_am), dai (dao ham 6 phut), ngan (dao ham co giong), khong_loi"
         type: choice
-        options: [cau3, day_so]
+        options: [cau3, day_so, sin_cos]
         default: cau3
       chat_luong:
         description: "Do net"
