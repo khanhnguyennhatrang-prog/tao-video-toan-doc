@@ -16,5 +16,14 @@
     "giong": "giong_day_so",
     "tin": "Ban doc cau dung/sai ve gioi han day so. Chon giong ai_nu, ai_nam hoac thu_am.",
     "tags": "#toanhoc #gioihan #dayso #thaykhanhnguyen"
+  },
+  "sin_cos": {
+    "tep": "sin_tu_cos.py",
+    "canh": "SinTuCos",
+    "latex": true,
+    "loi": "loi_doc_sin_tu_cos.md",
+    "giong": "giong_sin_cos",
+    "tin": "Ban doc cau tinh sin khi biet cos (lop 11). Chon giong ai_nu, ai_nam hoac thu_am.",
+    "tags": "#toanhoc #luonggiac #toan11 #thaykhanhnguyen"
   }
 }
