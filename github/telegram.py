@@ -19,10 +19,16 @@ if not TOKEN or not CHAT:
 
 def goi(cach, **kw):
     # Không in lỗi của requests: trong đó có địa chỉ chứa token.
-    try:
-        r = requests.post(f"https://api.telegram.org/bot{TOKEN}/{cach}", timeout=300, **kw).json()
-    except Exception as e:
-        sys.exit(f"::error::Telegram {cach} loi: {type(e).__name__}")
+    # Mạng chập chờn thì thử lại; hiếm khi có thể làm tin bị gửi hai lần.
+    for lan in range(4):
+        try:
+            r = requests.post(f"https://api.telegram.org/bot{TOKEN}/{cach}", timeout=(20, 120), **kw).json()
+            break
+        except Exception as e:
+            if lan == 3:
+                sys.exit(f"::error::Telegram {cach} loi: {type(e).__name__}")
+            print(f"Telegram {cach} loi {type(e).__name__}, thu lai", flush=True)
+            time.sleep(10 * (lan + 1))
     if not r.get("ok"):
         sys.exit(f"::error::Telegram {cach} tu choi: {r.get('description')}")
     return r["result"]
@@ -35,7 +41,8 @@ elif lenh == "gui":
     tep, chu_thich = sys.argv[2], sys.argv[3]
     cach, truong = ("sendVideo", "video") if tep.endswith(".mp4") else ("sendDocument", "document")
     with open(tep, "rb") as f:
-        goi(cach, data={"chat_id": CHAT, "caption": chu_thich}, files={truong: f})
+        noi_dung = f.read()  # đọc sẵn để lần thử lại gửi đủ tệp
+    goi(cach, data={"chat_id": CHAT, "caption": chu_thich}, files={truong: (os.path.basename(tep), noi_dung)})
 elif lenh == "lay_thu_am":
     moi = None
     for u in reversed(goi("getUpdates")):

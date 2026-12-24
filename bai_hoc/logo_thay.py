@@ -15,8 +15,8 @@ def gan_tieu_de(scene):
     if not TIEU_DE:
         return None
     t = Text(TIEU_DE, font=FONT, font_size=24, color=YELLOW).to_edge(DOWN, buff=0.2)
-    if t.width > 12:
-        t.scale_to_fit_width(12)
+    if t.width > 7.4:
+        t.scale_to_fit_width(7.4)
     scene.add(t)
     return t
 
